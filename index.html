@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model Cost Calculator | GPU Inference</title>
+<style>
+:root{color-scheme:light;--ink:#192f3c;--muted:#637580;--line:#dce5e8;--paper:#fff;--accent:#08766c;--wash:#f2f6f7;--navy:#103b43;--blue:#5289bc;--green:#20a690}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.5}button,input,select{font:inherit}button{cursor:pointer}header{background:var(--navy);color:white;padding:32px max(24px,calc((100% - 1160px)/2));}header h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 10px;letter-spacing:-1.2px}header p{margin:0;color:#c2dbdb;font-size:15px}.hardware{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:22px;color:#e5f1ef;font-size:13px}.hardware span{border-left:2px solid #51b8a9;padding-left:10px}main{max-width:1208px;margin:auto;padding:26px 24px 50px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}.toolbar strong{font-size:14px}.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid #b7c9cc;background:white;color:var(--navy);border-radius:8px;padding:9px 13px;font-weight:650}button:hover{background:#e8f2f1}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.primary:hover{background:#075d55}.layout{display:grid;grid-template-columns:minmax(300px, .9fr) minmax(0,1.35fr);gap:20px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 2px 8px #16394106}.panel h2{font-size:19px;margin:0 0 16px;letter-spacing:-.35px}h3{font-size:15px;margin:22px 0 11px}.group:first-of-type h3{margin-top:0}.group+ .group{border-top:1px solid var(--line);margin-top:19px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.wide{grid-column:1/-1}label{font-size:12px;font-weight:650;display:block;margin-bottom:6px}input,select{width:100%;border:1px solid #c6d4d8;border-radius:7px;padding:10px 11px;color:var(--ink);background:white;min-width:0;font-variant-numeric:tabular-nums}input:focus,select:focus{outline:2px solid #65bfaf;outline-offset:1px}input:invalid{border-color:#bd4646}.hint{color:var(--muted);font-size:12px;margin:7px 0 0}.notice{margin-top:16px;border:1px solid #f0d9a7;background:#fffbef;color:#76501a;border-radius:8px;padding:11px 13px;font-size:12px}.error{color:#aa2525;font-size:13px;min-height:0;margin:6px 0}.results{display:grid;gap:16px}.hero{background:var(--navy);color:white;border-radius:14px;padding:24px}.hero .label{color:#c3ddda;font-weight:600}.hero .big{font-size:clamp(35px,5vw,50px);letter-spacing:-2px;line-height:1.12;font-weight:750;margin:8px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.hero .sub{color:#c1deda;font-size:12px}.hero .summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #ffffff29;margin-top:18px;padding-top:18px}.summary b{font-size:19px;display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.summary span{color:#c3d9d7;font-size:12px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{border:1px solid var(--line);border-radius:9px;padding:13px;min-width:0}.metric span{display:block;color:var(--muted);font-size:12px}.metric b{display:block;margin-top:5px;font-size:21px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.mix{display:flex;overflow:hidden;height:12px;border-radius:7px;background:#e5ecee;margin-top:17px}.mix>div{height:100%;transition:width .2s}.legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:8px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.formula{display:grid;gap:9px}.formula article{border-left:3px solid #8dbdb4;background:#f4f8f8;padding:11px 13px;border-radius:0 7px 7px 0}.formula h3{margin:0 0 5px;font-size:13px}.equation{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere;color:#385861}.substitution{font-size:13px;font-weight:650;margin-top:6px;overflow-wrap:anywhere}.bottom{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:11px 6px;border-bottom:1px solid var(--line);font-size:13px}th{font-size:11px;color:var(--muted);font-weight:650}td:last-child,th:last-child{text-align:right}.bar{height:7px;background:#e4eeee;border-radius:8px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--accent);border-radius:8px}pre{background:#18343b;color:#e4f7f4;padding:14px;border-radius:8px;font-size:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}footer{color:var(--muted);font-size:12px;margin:22px 0 0}details summary{font-weight:650;cursor:pointer;color:var(--navy)}details{margin-top:16px}
+@media(max-width:820px){.layout,.bottom{grid-template-columns:1fr}.panel{padding:18px}main{padding:20px 14px 36px}header{padding:25px 20px}}@media(max-width:400px){.fields,.metrics{grid-template-columns:1fr}.hero .summary{grid-template-columns:1fr}.metric b{font-size:19px}}@media print{body{background:white}header{padding:16px;background:white;color:#123;padding-bottom:10px}header p,.hardware{color:#345}main{padding:10px}.actions,details{display:none}.panel,.hero{break-inside:avoid;box-shadow:none}.hero{background:white;color:#123;border:1px solid #bbb}.hero .label,.hero .sub,.summary span{color:#456}.layout,.bottom{display:block}.panel,.hero{margin-bottom:12px}.results{display:block}.bottom{margin:0}.notice{background:white}}
+</style>
+</head>
+<body>
+<header>
+<h1>Model cost calculator</h1>
+<p>Self-hosted LLM inference · AWS EC2 &amp; vLLM</p>
+<div class="hardware"><span>Gemma-4-26B-A4B-it-W4A16</span><span>NVIDIA L40S · 1 GPU</span><span>g6e.xlarge · Mumbai</span></div>
+</header>
+<main>
+<div class="toolbar"><strong>Infrastructure &amp; token economics</strong><div class="actions"><button id="reset" type="button">Reset to your data</button><button class="primary" id="print" type="button">Print / Save PDF</button></div></div>
+<div class="layout">
+<section class="panel">
+<h2>Calculation inputs</h2>
+<form id="costForm">
+<div class="group">
+<h3>Infrastructure billing</h3>
+<div class="fields">
+<div><label for="bill">EC2 billing amount (USD)</label><input id="bill" type="number" min="0" step="0.01" value="1634.29" required></div>
+<div><label for="billHours">Hours covered by bill</label><input id="billHours" type="number" min="0.000001" step="any" value="730" required></div>
+<div><label for="extras">Other costs for same period ($)</label><input id="extras" type="number" min="0" step="0.01" value="0" required></div>
+<div><label for="monthHours">Projected monthly hours</label><input id="monthHours" type="number" min="0" step="any" value="730" required></div>
+</div>
+<p class="hint">Include storage, networking and monitoring only if not already billed in the EC2 amount.</p>
+</div>
+<div class="group">
+<h3>vLLM token counters</h3>
+<div class="fields">
+<div class="wide"><label for="inputTokens">Input (prompt) tokens</label><input id="inputTokens" type="number" min="0" step="1" value="148044274" required></div>
+<div class="wide"><label for="outputTokens">Output (generation) tokens</label><input id="outputTokens" type="number" min="0" step="1" value="1852502" required></div>
+</div>
+<p class="hint">Use counters from startup or differences between two snapshots spanning the same observation period.</p>
+</div>
+<div class="group">
+<h3>Observation period (elapsed time)</h3>
+<div class="fields">
+<div><label for="days">Days</label><input id="days" type="number" min="0" step="1" value="13" required></div>
+<div><label for="hours">Hours</label><input id="hours" type="number" min="0" max="23" step="1" value="19" required></div>
+<div><label for="mins">Minutes</label><input id="mins" type="number" min="0" max="59" step="1" value="41" required></div>
+<div><label for="secs">Seconds</label><input id="secs" type="number" min="0" max="59" step="1" value="37" required></div>
+</div>
+</div>
+<div class="group">
+<h3>Request cost (optional)</h3>
+<div class="fields">
+<div><label for="reqIn">Example input tokens/request</label><input id="reqIn" type="number" min="0" step="1" value="8000" required></div>
+<div><label for="reqOut">Example output tokens/request</label><input id="reqOut" type="number" min="0" step="1" value="100" required></div>
+<div class="wide"><label for="requests">Completed requests in observation period</label><input id="requests" type="number" min="1" step="1" placeholder="Enter vLLM request count"></div>
+</div>
+</div>
+<div id="error" class="error" role="alert"></div>
+<div class="notice"><strong>Billing assumption:</strong> $1,634.29 is treated as a 730-hour instance bill. Replace hours and charges with the actual AWS billing period to confirm the result.</div>
+</form>
+</section>
+<div class="results" aria-live="polite">
+<section class="hero">
+<div class="label">Blended cost per million tokens</div>
+<div class="big" id="perM">—</div>
+<div class="sub">Allocated infrastructure cost · input + output tokens</div>
+<div class="summary"><div><b id="hourly">—</b><span>Infrastructure cost / hour</span></div><div><b id="perK">—</b><span>Cost / 1,000 tokens</span></div></div>
+</section>
+<section class="panel">
+<h2>Measured usage &amp; projected cost</h2>
+<div class="metrics">
+<div class="metric"><span>Total observed tokens</span><b id="total">—</b></div>
+<div class="metric"><span>Observed running hours</span><b id="duration">—</b></div>
+<div class="metric"><span>Average tokens / hour</span><b id="tph">—</b></div>
+<div class="metric"><span>Average tokens / second</span><b id="tps">—</b></div>
+<div class="metric"><span>Estimated observed cost</span><b id="observedCost">—</b></div>
+<div class="metric"><span>Projected monthly cost</span><b id="monthlyCost">—</b></div>
+<div class="metric"><span>Projected monthly tokens</span><b id="monthlyTokens">—</b></div>
+<div class="metric"><span>24-hour hosting cost</span><b id="daily">—</b></div>
+<div class="metric"><span>Example cost / request</span><b id="example">—</b></div>
+<div class="metric"><span>Actual average cost / request</span><b id="actual">—</b></div>
+</div>
+<div class="mix" aria-label="Input and output token distribution"><div id="inputBar" style="background:var(--blue)"></div><div id="outputBar" style="background:var(--green)"></div></div>
+<div class="legend"><span><i class="dot" style="background:var(--blue)"></i>Input <b id="inputPct">—</b> · <span id="iph">—</span>/hr</span><span><i class="dot" style="background:var(--green)"></i>Output <b id="outputPct">—</b> · <span id="oph">—</span>/hr</span></div>
+</section>
+<section class="panel">
+<h2>Calculation formulas</h2>
+<div class="formula">
+<article><h3>1. Hourly infrastructure cost</h3><div class="equation">(EC2 bill + other costs) ÷ bill hours</div><div class="substitution" id="f1"></div></article>
+<article><h3>2. Observation duration (hours)</h3><div class="equation">Days × 24 + Hours + Minutes ÷ 60 + Seconds ÷ 3600</div><div class="substitution" id="f2"></div></article>
+<article><h3>3. Average tokens per hour</h3><div class="equation">(Input tokens + Output tokens) ÷ elapsed hours</div><div class="substitution" id="f3"></div></article>
+<article><h3>4. Cost per million tokens</h3><div class="equation">Hourly infrastructure cost ÷ tokens/hour × 1,000,000</div><div class="substitution" id="f4"></div></article>
+<article><h3>5. Example blended request cost</h3><div class="equation">Cost per million × (request input + request output) ÷ 1,000,000</div><div class="substitution" id="f5"></div></article>
+<article><h3>6. Projected monthly cost &amp; tokens</h3><div class="equation">Hourly cost × monthly hours<br>Tokens/hour × monthly hours</div><div class="substitution" id="f6"></div></article>
+<article><h3>7. Actual average cost per request</h3><div class="equation">Estimated observed cost ÷ completed requests</div><div class="substitution" id="f7"></div></article>
+</div>
+</section>
+</div>
+</div>
+<div class="bottom">
+<section class="panel"><h2>Traffic sensitivity</h2><p class="hint">If throughput increases without adding infrastructure, the allocated cost per token falls.</p><table><thead><tr><th>Traffic</th><th>Tokens/hour</th><th>Cost / 1M</th></tr></thead><tbody id="scenarios"></tbody></table><p class="hint">Scenarios are illustrative, not GPU performance benchmarks; actual capacity and latency must be tested.</p></section>
+<section class="panel"><h2>Refresh your production metrics</h2><p class="hint">Run on the GPU server. The counters and elapsed time should describe the same measurement period.</p><pre>curl -s http://localhost:8000/metrics | grep -E '^vllm:(prompt_tokens_total|generation_tokens_total|request_success_total)'</pre><pre>ps -eo pid,lstart,etime,args | grep '[v]llm'</pre><details><summary>Prometheus: last-hour token counts</summary><pre>sum(increase(vllm:prompt_tokens_total[1h]))
++
+sum(increase(vllm:generation_tokens_total[1h]))</pre></details><p class="hint">Counter values may reset after a restart. If using request counts, sum completed-request counters over matching labels and the same period.</p></section>
+</div>
+<footer>All results are calculated locally in your browser. No AWS connection is required. Figures include idle time if the instance was continuously billable. Blended token costs are allocations, not separate input/output prices or marginal inference charges. Monthly projections assume the same traffic and hourly cost.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const keys=['bill','billHours','extras','monthHours','inputTokens','outputTokens','days','hours','mins','secs','reqIn','reqOut','requests'];
+const outputs=['perM','hourly','perK','total','duration','tph','tps','observedCost','monthlyCost','monthlyTokens','daily','example','actual','inputPct','outputPct','iph','oph','f1','f2','f3','f4','f5','f6','f7'];
+const fmt=(n,d=0)=>Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const usd=(n,d=2)=>Number.isFinite(n)?'$'+fmt(n,d):'—';
+const put=(id,v)=>{$(id).textContent=v;};
+function calculate(v){
+ const duration=v.days*24+v.hours+v.mins/60+v.secs/3600;
+ const total=v.inputTokens+v.outputTokens;
+ const rate=(v.bill+v.extras)/v.billHours;
+ const tph=duration>0?total/duration:NaN;
+ const perM=tph>0?rate/tph*1e6:NaN;
+ const observed=rate*duration;
+ return {duration,total,rate,tph,perM,observed,monthlyCost:rate*v.monthHours,monthlyTokens:tph*v.monthHours,example:perM*(v.reqIn+v.reqOut)/1e6,actual:v.requests>0?observed/v.requests:NaN};
+}
+function render(){
+ const invalid=keys.some(k=>!$(k).checkValidity());
+ const v=Object.fromEntries(keys.map(k=>[k,Number($(k).value)]));
+ const r=calculate(v);
+ if(invalid||r.duration<=0||!Number.isFinite(r.rate)){
+  put('error','Enter valid, non-negative values and positive billing and observation hours.');
+  outputs.forEach(k=>put(k,'—'));$('scenarios').replaceChildren();$('inputBar').style.width='0%';$('outputBar').style.width='0%';return;
+ }
+ put('error',r.total===0?'No observed tokens yet. Token-based costs are undefined.':'');
+ const {duration,total,rate,tph,perM,observed,monthlyCost,monthlyTokens,example,actual}=r;
+ const i=total?v.inputTokens/total*100:0,o=total?v.outputTokens/total*100:0;
+ const display={perM:usd(perM,4),hourly:usd(rate,4),perK:usd(perM/1000,6),total:fmt(total),duration:fmt(duration,4),tph:fmt(tph),tps:fmt(tph/3600,2),observedCost:usd(observed),monthlyCost:usd(monthlyCost),monthlyTokens:fmt(monthlyTokens/1e6,2)+'M',daily:usd(rate*24),example:usd(example,6),actual:Number.isFinite(actual)?usd(actual,6):'Not provided',inputPct:fmt(i,2)+'%',outputPct:fmt(o,2)+'%',iph:fmt(v.inputTokens/duration),oph:fmt(v.outputTokens/duration),
+ f1:'('+usd(v.bill)+' + '+usd(v.extras)+') ÷ '+fmt(v.billHours,2)+' = '+usd(rate,6),
+ f2:v.days+' × 24 + '+v.hours+' + '+v.mins+' ÷ 60 + '+v.secs+' ÷ 3600 = '+fmt(duration,6)+' hours',
+ f3:'('+fmt(v.inputTokens)+' + '+fmt(v.outputTokens)+') ÷ '+fmt(duration,6)+' ≈ '+fmt(tph,2)+' tokens/hour',
+ f4:usd(rate,6)+' ÷ '+fmt(tph,2)+' × 1,000,000 ≈ '+usd(perM,4),
+ f5:usd(perM,4)+' × ('+fmt(v.reqIn)+' + '+fmt(v.reqOut)+') ÷ 1,000,000 ≈ '+usd(example,6),
+ f6:usd(rate,6)+' × '+fmt(v.monthHours,2)+' ≈ '+usd(monthlyCost)+'; '+fmt(tph,2)+' × '+fmt(v.monthHours,2)+' ≈ '+fmt(monthlyTokens)+' tokens',
+ f7:v.requests>0?usd(observed)+' ÷ '+fmt(v.requests)+' ≈ '+usd(actual,6):'Enter the completed request count to calculate.'};
+ Object.entries(display).forEach(([k,val])=>put(k,val));
+ $('inputBar').style.width=i+'%';$('outputBar').style.width=o+'%';
+ const body=$('scenarios');body.replaceChildren();
+ for(const m of [1,2,3,4,5]){
+  const tr=document.createElement('tr');
+  const a=document.createElement('td');a.textContent=m===1?'Current':m+'× traffic';
+  const b=document.createElement('td');b.textContent=fmt(tph*m);
+  const c=document.createElement('td');c.textContent=usd(perM/m,4);
+  const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.style.width=(Number.isFinite(perM)?100/m:0)+'%';bar.append(fill);c.append(bar);
+  tr.append(a,b,c);body.append(tr);
+ }
+}
+$('costForm').addEventListener('input',render);
+$('costForm').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{$('costForm').reset();render();});
+$('print').addEventListener('click',()=>window.print());
+render();
+</script>
+</body>
+</html>
